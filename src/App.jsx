@@ -409,6 +409,27 @@ function SearchKitchenIcon() {
   );
 }
 
+function SharedClocheIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 15.5C5 11.36 8.13 8 12 8C15.87 8 19 11.36 19 15.5H5Z"
+        fill="#E06D44"
+        stroke="#4A5D4E"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="6.2" r="1.5" fill="#C99A45" />
+      <path
+        d="M3 16.5H21"
+        stroke="#4A5D4E"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 function PrivateLockIcon() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -2486,7 +2507,9 @@ export default function App() {
                             }`}
                           >
                             {recipe.isCommunity ? (
-                              '🌐 Shared'
+                              <>
+                                <SharedClocheIcon />
+                                <span>Shared</span>
                             ) : (
                               <>
                                 <PrivateLockIcon />
@@ -3529,8 +3552,17 @@ export default function App() {
 
       {/* OWNER ADMIN PORTAL MODAL */}
       {adminPortalOpen && isCurrentUserOwner && (
-        <div className="fixed inset-0 z-50 bg-espresso/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-cream rounded-3xl border border-borderWarm shadow-2xl overflow-hidden animate-slide-up">
+            <div
+              onClick={() => {
+                setAdminPortalOpen(false);
+                setAdminResetUserId(null);
+              }}
+              className="fixed inset-0 z-50 bg-espresso/75 backdrop-blur-xs flex items-center justify-center p-4"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-cream rounded-3xl border border-borderWarm shadow-2xl overflow-hidden animate-slide-up"
+              >
             <div className="px-5 py-4 bg-espresso text-cream flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <span className="text-2xl">👑</span>
@@ -4097,8 +4129,14 @@ export default function App() {
 
       {/* AI SOUS-CHEF MODAL */}
       {aiCoachRecipe && (
-        <div className="fixed inset-0 z-50 bg-espresso/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-cream rounded-3xl border border-borderWarm shadow-2xl overflow-hidden animate-slide-up">
+            <div
+              onClick={() => setAiCoachRecipeId(null)}
+              className="fixed inset-0 z-50 bg-espresso/70 backdrop-blur-xs flex items-center justify-center p-4"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-lg bg-cream rounded-3xl border border-borderWarm shadow-2xl overflow-hidden animate-slide-up"
+              >
             <div className="px-5 py-4 bg-terracotta text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-xl">✨</span>
@@ -4174,7 +4212,10 @@ export default function App() {
       {/* ALL TAGS DIRECTORY MODAL */}
       {tagManagerOpen && (
         <div
-          onClick={() => setTagManagerOpen(false)}
+          onClick={() => {
+            setTagManagerOpen(false);
+            setConfirmDeleteTagName(null);
+          }}
           className="fixed inset-0 z-50 bg-espresso/70 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div
