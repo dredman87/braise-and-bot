@@ -2495,29 +2495,31 @@ export default function App() {
                         </div>
 
                         {isAuthor && !recipe.isStarter && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleToggleCommunityShare(recipe.id);
-                            }}
-                            className={`px-2.5 py-1 rounded-lg font-semibold border inline-flex items-center gap-1 transition ${
-                              recipe.isCommunity
-                                ? 'bg-oliveLight text-olive border-olive/30'
-                                : 'bg-white text-muted border-borderWarm hover:text-espresso'
-                            }`}
-                          >
-                            {recipe.isCommunity ? (
-                              <>
-                                <SharedClocheIcon />
-                                <span>Shared</span>
-                            ) : (
-                              <>
-                                <PrivateLockIcon />
-                                <span>Private</span>
-                              </>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleToggleCommunityShare(recipe.id);
+                                }}
+                                className={`px-2.5 py-1 rounded-lg font-semibold border inline-flex items-center gap-1 transition ${
+                                  recipe.isCommunity
+                                    ? 'bg-oliveLight text-olive border-olive/30'
+                                    : 'bg-white text-muted border-borderWarm hover:text-espresso'
+                                }`}
+                              >
+                                {recipe.isCommunity ? (
+                                  <>
+                                    <SharedClocheIcon />
+                                    <span>Shared</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <PrivateLockIcon />
+                                    <span>Private</span>
+                                  </>
+                                )}
+                              </button>
                             )}
-                          </button>
-                        )}
 
                         {activeTab === 'community' && !isAuthor && (
                           <button
