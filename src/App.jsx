@@ -1,14 +1,433 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import mammoth from 'mammoth';
+import { initializeApp, getApps } from 'firebase/app';
 import {
+  getFirestore,
   collection,
   doc,
   setDoc,
   deleteDoc,
   onSnapshot
 } from 'firebase/firestore';
-import { db, isFirebaseConfigured } from './firebase.js';
-import BraiseBotMascot from './components/BraiseBotMascot.jsx';
+
+// --- SAFE FIREBASE INITIALIZATION (Works in Vercel PWA & Canvas Preview) ---
+let db = null;
+let isFirebaseConfigured = false;
+try {
+  const env = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : {};
+  const firebaseConfig = {
+    apiKey: env.VITE_FIREBASE_API_KEY || '',
+    authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || '',
+    projectId: env.VITE_FIREBASE_PROJECT_ID || '',
+    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || '',
+    messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+    appId: env.VITE_FIREBASE_APP_ID || ''
+  };
+  if (firebaseConfig.apiKey && firebaseConfig.projectId) {
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    isFirebaseConfigured = true;
+  }
+} catch (err) {
+  isFirebaseConfigured = false;
+}
+
+// --- INLINED BRAISE & BOT MASCOT COMPONENT ---
+function BraiseBotMascot({
+  size = 120,
+  animated = true,
+  cropped = false,
+  uid = 'main'
+}) {
+  const viewBox = cropped ? '64 66 192 192' : '18 32 284 275';
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={viewBox}
+      width={size}
+      height={size}
+      role="img"
+      aria-label="Braise & Bot Mascot"
+      className="select-none overflow-visible"
+    >
+      <defs>
+        <linearGradient id={`potBodyGrad_${uid}`} x1="20%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stopColor="#E06D44" />
+          <stop offset="45%" stopColor="#C85A32" />
+          <stop offset="100%" stopColor="#963B1B" />
+        </linearGradient>
+
+        <linearGradient id={`lidGrad_${uid}`} x1="15%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stopColor="#E5774F" />
+          <stop offset="55%" stopColor="#C85A32" />
+          <stop offset="100%" stopColor="#9E3F1E" />
+        </linearGradient>
+
+        <linearGradient id={`brassGrad_${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F2D184" />
+          <stop offset="50%" stopColor="#C99A45" />
+          <stop offset="100%" stopColor="#8A6222" />
+        </linearGradient>
+
+        <linearGradient id={`woodGrad_${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#D4A778" />
+          <stop offset="55%" stopColor="#B6895B" />
+          <stop offset="100%" stopColor="#875E38" />
+        </linearGradient>
+
+        <linearGradient id={`screenGrad_${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#2A201D" />
+          <stop offset="100%" stopColor="#1A1311" />
+        </linearGradient>
+
+        <radialGradient id={`ledAmber_${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFF2CC" />
+          <stop offset="60%" stopColor="#F4A259" />
+          <stop offset="100%" stopColor="#E07A2E" />
+        </radialGradient>
+
+        <radialGradient id={`cheekBlush_${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#E85D3F" stopOpacity="0.75" />
+          <stop offset="100%" stopColor="#E85D3F" stopOpacity="0" />
+        </radialGradient>
+
+        <filter id={`ledGlow_${uid}`} x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="2.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        <pattern
+          id={`gingham_${uid}`}
+          width="10"
+          height="10"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(15)"
+        >
+          <rect width="10" height="10" fill="#FAF6F0" />
+          <rect width="5" height="10" fill="#6F826A" fillOpacity="0.45" />
+          <rect width="10" height="5" fill="#6F826A" fillOpacity="0.45" />
+        </pattern>
+      </defs>
+
+      {!cropped && (
+        <ellipse cx="160" cy="296" rx="78" ry="11" fill="#2C221E" opacity="0.16" />
+      )}
+
+      {/* Rising Steam Wisps */}
+      <g fill="none" stroke="#C85A32" strokeWidth="4" strokeLinecap="round">
+        <path
+          className={animated ? 'bot-steam-1' : ''}
+          d="M196 86 C 190 70, 208 60, 200 44"
+          opacity="0.65"
+        />
+        <path
+          className={animated ? 'bot-steam-2' : ''}
+          d="M214 92 C 222 76, 208 64, 218 48"
+          strokeWidth="3.2"
+          opacity="0.45"
+        />
+      </g>
+
+      <g className={animated ? 'bot-body-warm' : ''}>
+        {!cropped && (
+          <g>
+            <rect x="122" y="254" width="12" height="14" rx="4" fill={`url(#brassGrad_${uid})`} />
+            <rect x="118" y="264" width="20" height="14" rx="6" fill="#2C221E" />
+            <rect x="186" y="254" width="12" height="14" rx="4" fill={`url(#brassGrad_${uid})`} />
+            <rect x="182" y="264" width="20" height="14" rx="6" fill="#2C221E" />
+          </g>
+        )}
+
+        {!cropped && (
+          <g>
+            <path d="M104 246 L124 246 L122 268 L106 268 Z" fill={`url(#brassGrad_${uid})`} />
+            <rect x="101" y="266" width="26" height="22" rx="9" fill="#2C221E" />
+            <circle cx="114" cy="277" r="4" fill="#6E615A" />
+
+            <path d="M196 246 L216 246 L214 268 L198 268 Z" fill={`url(#brassGrad_${uid})`} />
+            <rect x="193" y="266" width="26" height="22" rx="9" fill="#2C221E" />
+            <circle cx="206" cy="277" r="4" fill="#6E615A" />
+          </g>
+        )}
+
+        {!cropped && (
+          <g className={animated ? 'bot-spoon-stir' : ''}>
+            <circle cx="78" cy="184" r="11" fill={`url(#brassGrad_${uid})`} />
+            <path d="M74 186 Q 52 194 46 176" fill="none" stroke="#FAF6F0" strokeWidth="14" strokeLinecap="round" />
+            <path d="M74 186 Q 52 194 46 176" fill="none" stroke="#D8CFC2" strokeWidth="14" strokeLinecap="round" opacity="0.35" />
+            <circle cx="56" cy="188" r="6" fill={`url(#brassGrad_${uid})`} />
+
+            <g transform="rotate(-14 44 150)">
+              <rect x="41" y="118" width="7" height="92" rx="3.5" fill={`url(#woodGrad_${uid})`} />
+              <ellipse cx="44.5" cy="104" rx="14" ry="22" fill={`url(#woodGrad_${uid})`} />
+              <ellipse cx="44.5" cy="104" rx="9" ry="15" fill="#9E7248" opacity="0.45" />
+            </g>
+
+            <rect x="37" y="166" width="16" height="16" rx="6" fill="#FAF6F0" stroke="#C99A45" strokeWidth="2" />
+            <rect x="35" y="168" width="9" height="4" rx="2" fill={`url(#brassGrad_${uid})`} />
+            <rect x="35" y="173" width="10" height="4" rx="2" fill={`url(#brassGrad_${uid})`} />
+            <rect x="36" y="178" width="9" height="4" rx="2" fill={`url(#brassGrad_${uid})`} />
+          </g>
+        )}
+
+        {!cropped && (
+          <g className={animated ? 'bot-hand-wave' : ''}>
+            <circle cx="242" cy="184" r="11" fill={`url(#brassGrad_${uid})`} />
+            <path d="M246 184 Q 268 176 274 152" fill="none" stroke="#FAF6F0" strokeWidth="14" strokeLinecap="round" />
+            <circle cx="274" cy="152" r="7" fill={`url(#brassGrad_${uid})`} />
+            <g transform="translate(274, 140) rotate(16)">
+              <rect x="-8" y="-8" width="16" height="15" rx="6" fill="#FAF6F0" stroke="#C99A45" strokeWidth="1.8" />
+              <rect x="-8" y="-17" width="3.5" height="10" rx="1.7" fill={`url(#brassGrad_${uid})`} />
+              <rect x="-3" y="-19" width="3.5" height="12" rx="1.7" fill={`url(#brassGrad_${uid})`} />
+              <rect x="2" y="-18" width="3.5" height="11" rx="1.7" fill={`url(#brassGrad_${uid})`} />
+              <rect x="6.5" y="-15" width="3.5" height="9" rx="1.7" fill={`url(#brassGrad_${uid})`} />
+              <rect x="-13" y="-6" width="7" height="3.5" rx="1.7" fill={`url(#brassGrad_${uid})`} transform="rotate(-25 -10 -4)" />
+            </g>
+          </g>
+        )}
+
+        {/* Pot Side Handles */}
+        <path d="M84 126 C 58 124, 58 144, 82 146" fill="none" stroke="#B84B25" strokeWidth="9" strokeLinecap="round" />
+        <path d="M84 125 C 61 123, 61 141, 82 143" fill="none" stroke="#E06D44" strokeWidth="4" strokeLinecap="round" />
+
+        <path d="M236 126 C 262 124, 262 144, 238 146" fill="none" stroke="#B84B25" strokeWidth="9" strokeLinecap="round" />
+        <path d="M236 125 C 259 123, 259 141, 238 143" fill="none" stroke="#E06D44" strokeWidth="4" strokeLinecap="round" />
+
+        {/* Main Dutch Oven Pot Body */}
+        <path
+          d="M80 118 L240 118 L242 188 C242 234, 212 256, 160 256 C108 256, 78 234, 78 188 Z"
+          fill={`url(#potBodyGrad_${uid})`}
+        />
+
+        {/* Ceramic Enamel Rim & Highlight */}
+        <rect x="76" y="112" width="168" height="10" rx="5" fill="#FAF6F0" stroke="#D6C9B8" strokeWidth="1.5" />
+        <path d="M94 132 L94 192 C94 214, 102 228, 114 236" fill="none" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" opacity="0.22" />
+
+        {/* Simmering Dutch Oven Lid */}
+        <g className={animated ? 'bot-lid-simmer' : ''} transform={!animated ? 'rotate(-8 112 108)' : undefined}>
+          <path d="M74 106 C 74 84, 246 84, 246 106 Z" fill={`url(#lidGrad_${uid})`} />
+          <ellipse cx="160" cy="92" rx="64" ry="7" fill="none" stroke="#9E3F1E" strokeWidth="2" opacity="0.5" />
+          <ellipse cx="160" cy="88" rx="40" ry="5" fill="none" stroke="#F08A65" strokeWidth="2" opacity="0.6" />
+          <rect x="70" y="103" width="180" height="7" rx="3.5" fill="#B84B25" />
+          <rect x="152" y="74" width="16" height="11" rx="3" fill={`url(#brassGrad_${uid})`} />
+          <ellipse cx="160" cy="72" rx="18" ry="6" fill={`url(#brassGrad_${uid})`} />
+          <ellipse cx="160" cy="70.5" rx="13" ry="3" fill="#FFF0C2" opacity="0.55" />
+        </g>
+
+        {/* Digital Visor / Face Screen */}
+        <rect x="104" y="130" width="112" height="72" rx="18" fill="#4A352D" />
+        <rect x="108" y="134" width="104" height="64" rx="15" fill={`url(#screenGrad_${uid})`} />
+
+        {/* Glowing Amber Facial Expression */}
+        <g filter={`url(#ledGlow_${uid})`} className={animated ? 'bot-face-glow' : ''}>
+          <ellipse cx="125" cy="177" rx="10" ry="6" fill={`url(#cheekBlush_${uid})`} />
+          <ellipse cx="195" cy="177" rx="10" ry="6" fill={`url(#cheekBlush_${uid})`} />
+
+          <path d="M126 147 Q 135 142 144 146" fill="none" stroke={`url(#ledAmber_${uid})`} strokeWidth="3" strokeLinecap="round" />
+          <path d="M176 146 Q 185 142 194 147" fill="none" stroke={`url(#ledAmber_${uid})`} strokeWidth="3" strokeLinecap="round" />
+
+          <path d="M124 166 C 124 152, 146 152, 146 166 Z" fill={`url(#ledAmber_${uid})`} />
+          <path d="M174 166 C 174 152, 196 152, 196 166 Z" fill={`url(#ledAmber_${uid})`} />
+
+          <path d="M150 176 Q 160 187 170 176" fill="none" stroke={`url(#ledAmber_${uid})`} strokeWidth="4" strokeLinecap="round" />
+        </g>
+
+        {/* Sage Gingham Neckerchief & Knot */}
+        <g>
+          <path d="M80 196 Q 160 226 240 196 L 238 209 Q 160 239 82 209 Z" fill={`url(#gingham_${uid})`} stroke="#556651" strokeWidth="1.2" />
+          <path d="M154 218 L 136 238 L 149 242 L 160 223 Z" fill={`url(#gingham_${uid})`} stroke="#556651" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M166 218 L 184 238 L 171 242 L 160 223 Z" fill={`url(#gingham_${uid})`} stroke="#556651" strokeWidth="1.2" strokeLinejoin="round" />
+          <rect x="151" y="211" width="18" height="14" rx="5" fill={`url(#gingham_${uid})`} stroke="#556651" strokeWidth="1.4" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+// --- CUSTOM WARM KITCHEN NAVIGATION & SEARCH ICONS ---
+function CookbookNavIcon({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4 5.5C4 4.67 4.67 4 5.5 4H10.5C11.33 4 12 4.67 12 5.5V19.5C12 18.67 11.33 18 10.5 18H5.5C4.67 18 4 18.67 4 19.5V5.5Z"
+        fill={active ? '#C85A32' : '#F3ECE1'}
+        stroke={active ? '#A84622' : '#6E615A'}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M20 5.5C20 4.67 19.33 4 18.5 4H13.5C12.67 4 12 4.67 12 5.5V19.5C12 18.67 12.67 18 13.5 18H18.5C19.33 18 20 18.67 20 19.5V5.5Z"
+        fill={active ? '#E06D44' : '#FAF6F0'}
+        stroke={active ? '#A84622' : '#6E615A'}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="M15 4V9.5L16.5 8.3L18 9.5V4" fill="#C99A45" />
+    </svg>
+  );
+}
+
+function EventsNavIcon({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect
+        x="3.5"
+        y="5"
+        width="17"
+        height="15.5"
+        rx="3"
+        fill={active ? '#FAF6F0' : '#F3ECE1'}
+        stroke={active ? '#C85A32' : '#6E615A'}
+        strokeWidth="1.6"
+      />
+      <path
+        d="M3.5 8C3.5 6.34 4.84 5 6.5 5H17.5C19.16 5 20.5 6.34 20.5 8V9.5H3.5V8Z"
+        fill={active ? '#C85A32' : '#8C7D74'}
+      />
+      <path d="M8 3.2V6.2M16 3.2V6.2" stroke="#C99A45" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="8.5" cy="13" r="1.2" fill={active ? '#4A5D4E' : '#6E615A'} />
+      <circle cx="12" cy="13" r="1.2" fill={active ? '#C85A32' : '#6E615A'} />
+      <circle cx="15.5" cy="13" r="1.2" fill={active ? '#4A5D4E' : '#6E615A'} />
+      <circle cx="8.5" cy="16.5" r="1.2" fill={active ? '#C99A45' : '#6E615A'} />
+      <circle cx="12" cy="16.5" r="1.2" fill={active ? '#4A5D4E' : '#6E615A'} />
+    </svg>
+  );
+}
+
+function CommunityNavIcon({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 15.5C5 11.36 8.13 8 12 8C15.87 8 19 11.36 19 15.5H5Z"
+        fill={active ? '#E06D44' : '#F3ECE1'}
+        stroke={active ? '#C85A32' : '#6E615A'}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="6.2" r="1.5" fill="#C99A45" />
+      <path
+        d="M3 16.5H21"
+        stroke={active ? '#2C221E' : '#6E615A'}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M6.5 18.8H17.5"
+        stroke={active ? '#4A5D4E' : '#8C7D74'}
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function AddAiNavIcon({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5.5 11.5H18.5V16.2C18.5 18.3 16.8 20 14.7 20H9.3C7.2 20 5.5 18.3 5.5 16.2V11.5Z"
+        fill={active ? '#C85A32' : '#F3ECE1'}
+        stroke={active ? '#A84622' : '#6E615A'}
+        strokeWidth="1.6"
+      />
+      <path
+        d="M3.8 12.5H5.5M18.5 12.5H20.2"
+        stroke={active ? '#A84622' : '#6E615A'}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M6 9.5C6 8.4 8.7 7.5 12 7.5C15.3 7.5 18 8.4 18 9.5H6Z"
+        fill={active ? '#E06D44' : '#D4C8B8'}
+        stroke={active ? '#A84622' : '#6E615A'}
+        strokeWidth="1.4"
+      />
+      <path
+        d="M17.5 2.5L18.2 4.3L20 5L18.2 5.7L17.5 7.5L16.8 5.7L15 5L16.8 4.3L17.5 2.5Z"
+        fill="#F4A259"
+        stroke="#C99A45"
+        strokeWidth="0.7"
+      />
+    </svg>
+  );
+}
+
+function ProfileNavIcon({ active }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M8.5 4.5C9.5 6.2 10.7 7 12 7C13.3 7 14.5 6.2 15.5 4.5L17.5 9.5V19C17.5 19.83 16.83 20.5 16 20.5H8C7.17 20.5 6.5 19.83 6.5 19V9.5L8.5 4.5Z"
+        fill={active ? '#4A5D4E' : '#E8EDE9'}
+        stroke={active ? '#2C221E' : '#6E615A'}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M4.2 10.5H6.5M17.5 10.5H19.8"
+        stroke={active ? '#C85A32' : '#6E615A'}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M9 13.5H15V16.5C15 17.33 14.33 18 13.5 18H10.5C9.67 18 9 17.33 9 16.5V13.5Z"
+        fill={active ? '#FAF6F0' : '#F3ECE1'}
+        stroke={active ? '#C99A45' : '#6E615A'}
+        strokeWidth="1.3"
+      />
+    </svg>
+  );
+}
+
+function SearchKitchenIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle
+        cx="10.5"
+        cy="10.5"
+        r="6.5"
+        fill="#FAF6F0"
+        stroke="#C85A32"
+        strokeWidth="2"
+      />
+      <circle
+        cx="10.5"
+        cy="10.5"
+        r="4.5"
+        stroke="#C99A45"
+        strokeWidth="0.9"
+        strokeOpacity="0.65"
+      />
+      <path
+        d="M15.4 15.4L20.2 20.2"
+        stroke="#875E38"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+// --- HELPER TO LOAD MAMMOTH .DOCX PARSER IN BOTH VITE & CANVAS ---
+async function extractDocxArrayBuffer(arrayBuffer) {
+  if (typeof window !== 'undefined' && window.mammoth) {
+    const res = await window.mammoth.extractRawText({ arrayBuffer });
+    return res.value || '';
+  }
+  await new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/mammoth/mammoth.browser.min.js';
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+  if (window.mammoth) {
+    const res = await window.mammoth.extractRawText({ arrayBuffer });
+    return res.value || '';
+  }
+  return '';
+}
 
 // --- LOCAL STORAGE CACHE KEYS (Instant Offline Support + Fallback) ---
 const STORAGE_KEYS = {
@@ -1504,8 +1923,7 @@ export default function App() {
 
       if (lowerName.endsWith('.docx')) {
         const arrayBuffer = await file.arrayBuffer();
-        const result = await mammoth.extractRawText({ arrayBuffer });
-        extractedText = result.value || '';
+        extractedText = await extractDocxArrayBuffer(arrayBuffer);
       } else {
         const rawBuffer = await file.arrayBuffer();
         const decoder = new TextDecoder('utf-8', { fatal: false });
@@ -1875,7 +2293,9 @@ export default function App() {
           <div>
             <div className="flex flex-col sm:flex-row gap-3 mb-3">
               <div className="relative flex-1">
-                <span className="absolute left-3.5 top-2.5 text-muted">🔍</span>
+                <span className="absolute left-3.5 top-2.5 flex items-center justify-center pointer-events-none">
+                  <SearchKitchenIcon />
+                </span>
                 <input
                   type="text"
                   value={searchQuery}
@@ -3810,36 +4230,36 @@ export default function App() {
         </div>
       )}
 
-      {/* MOBILE BOTTOM NAVIGATION */}
+      {/* MOBILE BOTTOM NAVIGATION (Custom Warm Kitchen SVG Icons) */}
       <nav className="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-borderWarm">
         <div className="max-w-4xl mx-auto px-1 py-2 grid grid-cols-5 gap-0.5">
           <button
             onClick={() => setActiveTab('cookbook')}
-            className={`flex flex-col items-center py-1.5 rounded-xl text-[11px] font-bold transition ${
-              activeTab === 'cookbook' ? 'text-terracotta bg-terracotta/10' : 'text-muted'
+            className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-bold transition ${
+              activeTab === 'cookbook' ? 'text-terracotta bg-terracotta/10' : 'text-muted hover:text-espresso'
             }`}
           >
-            <span className="text-base">📖</span>
+            <CookbookNavIcon active={activeTab === 'cookbook'} />
             <span>Cookbook</span>
           </button>
 
           <button
             onClick={() => setActiveTab('events')}
-            className={`flex flex-col items-center py-1.5 rounded-xl text-[11px] font-bold transition ${
-              activeTab === 'events' ? 'text-terracotta bg-terracotta/10' : 'text-muted'
+            className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-bold transition ${
+              activeTab === 'events' ? 'text-terracotta bg-terracotta/10' : 'text-muted hover:text-espresso'
             }`}
           >
-            <span className="text-base">📅</span>
+            <EventsNavIcon active={activeTab === 'events'} />
             <span>Events</span>
           </button>
 
           <button
             onClick={() => setActiveTab('community')}
-            className={`flex flex-col items-center py-1.5 rounded-xl text-[11px] font-bold transition ${
-              activeTab === 'community' ? 'text-terracotta bg-terracotta/10' : 'text-muted'
+            className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-bold transition ${
+              activeTab === 'community' ? 'text-terracotta bg-terracotta/10' : 'text-muted hover:text-espresso'
             }`}
           >
-            <span className="text-base">🌐</span>
+            <CommunityNavIcon active={activeTab === 'community'} />
             <span>Community</span>
           </button>
 
@@ -3848,21 +4268,21 @@ export default function App() {
               resetRecipeForm();
               setActiveTab('create');
             }}
-            className={`flex flex-col items-center py-1.5 rounded-xl text-[11px] font-bold transition ${
-              activeTab === 'create' ? 'text-terracotta bg-terracotta/10' : 'text-muted'
+            className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-bold transition ${
+              activeTab === 'create' ? 'text-terracotta bg-terracotta/10' : 'text-muted hover:text-espresso'
             }`}
           >
-            <span className="text-base">✨</span>
+            <AddAiNavIcon active={activeTab === 'create'} />
             <span>+ Add / AI</span>
           </button>
 
           <button
             onClick={() => setActiveTab('profile')}
-            className={`flex flex-col items-center py-1.5 rounded-xl text-[11px] font-bold transition ${
-              activeTab === 'profile' ? 'text-terracotta bg-terracotta/10' : 'text-muted'
+            className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-bold transition ${
+              activeTab === 'profile' ? 'text-terracotta bg-terracotta/10' : 'text-muted hover:text-espresso'
             }`}
           >
-            <span className="text-base">🛡️</span>
+            <ProfileNavIcon active={activeTab === 'profile'} />
             <span>Profile</span>
           </button>
         </div>
