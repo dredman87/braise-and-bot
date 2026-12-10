@@ -3770,7 +3770,7 @@ export default function App() {
                     cookMode ? 'bg-olive text-white' : 'bg-parchment text-espresso border border-borderWarm'
                   }`}
                 >
-                  {cookMode ? '☀️ Wake-Lock ON' : '🍳 Cook Mode'}
+                  {cookMode ? 'Wake-Lock ON' : 'Cook Mode'}
                 </button>
               </div>
             </div>
@@ -3789,7 +3789,7 @@ export default function App() {
                   />
                   {currentUser && (
                     <label className="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-espresso/85 text-cream text-xs font-bold shadow-md cursor-pointer hover:bg-terracotta transition flex items-center gap-1.5">
-                      <span>📸</span>
+                      <span>Photo:</span>
                       <span>
                         {openRecipe.authorId === currentUser.id && !openRecipe.isStarter
                           ? 'Change Photo'
@@ -3957,8 +3957,14 @@ export default function App() {
       {openEvent && (() => {
         const plan = buildEventMasterPlan(openEvent, recipes);
         return (
-          <div className="fixed inset-0 z-40 bg-espresso/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-cream text-espresso shadow-2xl animate-slide-up">
+          <div
+            onClick={() => setOpenEventId(null)}
+            className="fixed inset-0 z-40 bg-espresso/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-cream text-espresso shadow-2xl animate-slide-up"
+            >
               <div className="sticky top-0 z-10 px-4 py-3.5 bg-cream/95 border-b border-borderWarm flex flex-wrap items-center justify-between gap-2">
                 <button
                   onClick={() => setOpenEventId(null)}
