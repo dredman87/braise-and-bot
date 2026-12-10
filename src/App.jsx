@@ -4161,13 +4161,13 @@ export default function App() {
                 >
                   Swap restricted ingredients
                 </button>
-               // <button
-                 // onClick={() => handleRunAICoach("I don't have an ingredient, what can I use instead?")}
-                  //className="px-3 py-1.5 rounded-full bg-white border border-borderWarm text-espresso text-xs font-semibold"
-                //>
-                 // Pantry substitute
-                //</button>
-              //</div>
+                <button
+                  onClick={() => handleRunAICoach("I don't have an ingredient, what can I use instead?")}
+                  className="px-3 py-1.5 rounded-full bg-white border border-borderWarm text-espresso text-xs font-semibold"
+                >
+                  Pantry substitute
+                </button>
+              </div>
 
               <div className="flex gap-2">
                 <input
