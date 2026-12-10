@@ -951,18 +951,6 @@ function getAICoachSuggestion(recipe, userQuery, restrictions) {
     };
   }
 
-  if (q.includes('buttermilk')) {
-    return {
-      summary: 'No buttermilk on hand? Whisk 1 cup (240g) whole milk with 1 tbsp (15g) lemon juice or white vinegar and let it stand 5 minutes.',
-      swaps: [{
-        originalMatch: 'buttermilk',
-        replacementName: 'Whole milk + 1 tbsp lemon juice (rested 5 min)',
-        usQty: 1, usUnit: 'cup', grams: 240,
-        reason: 'Provides the exact acidity needed to activate baking powder.'
-      }]
-    };
-  }
-
   return {
     summary: `For "${recipe.title}", you can swap any missing aromatic or fat 1:1 (e.g., avocado oil for butter, shallots for yellow onion, or tamari for soy sauce) without altering cook times.`,
     swaps: []
@@ -4101,13 +4089,13 @@ export default function App() {
                   onClick={() => handleRunAICoach('Fix restricted ingredients for my profile')}
                   className="px-3 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-800 text-xs font-semibold hover:bg-red-100"
                 >
-                  🛡️ Swap restricted ingredients
+                  Swap restricted ingredients
                 </button>
                 <button
                   onClick={() => handleRunAICoach("I don't have buttermilk, what can I use?")}
                   className="px-3 py-1.5 rounded-full bg-white border border-borderWarm text-espresso text-xs font-semibold"
                 >
-                  🥛 No buttermilk swap
+                  Pantry substitute
                 </button>
               </div>
 
