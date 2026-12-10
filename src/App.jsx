@@ -409,6 +409,31 @@ function SearchKitchenIcon() {
   );
 }
 
+function PrivateLockIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M7.5 10.5V7.5C7.5 5.01 9.51 3 12 3C14.49 3 16.5 5.01 16.5 7.5V10.5"
+        stroke="#6E615A"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <rect
+        x="5"
+        y="10.5"
+        width="14"
+        height="10.5"
+        rx="3"
+        fill="#FAF6F0"
+        stroke="#6E615A"
+        strokeWidth="1.7"
+      />
+      <circle cx="12" cy="15.2" r="1.4" fill="#C99A45" />
+      <path d="M12 16.4V18.2" stroke="#C99A45" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 // --- HELPER TO LOAD MAMMOTH .DOCX PARSER IN BOTH VITE & CANVAS ---
 async function extractDocxArrayBuffer(arrayBuffer) {
   if (typeof window !== 'undefined' && window.mammoth) {
@@ -2454,13 +2479,20 @@ export default function App() {
                               e.stopPropagation();
                               handleToggleCommunityShare(recipe.id);
                             }}
-                            className={`px-2.5 py-1 rounded-lg font-semibold border transition ${
+                            className={`px-2.5 py-1 rounded-lg font-semibold border inline-flex items-center gap-1 transition ${
                               recipe.isCommunity
                                 ? 'bg-oliveLight text-olive border-olive/30'
                                 : 'bg-white text-muted border-borderWarm hover:text-espresso'
                             }`}
                           >
-                            {recipe.isCommunity ? '🌐 Shared' : '🔒 Private'}
+                            {recipe.isCommunity ? (
+                              '🌐 Shared'
+                            ) : (
+                              <>
+                                <PrivateLockIcon />
+                                <span>Private</span>
+                              </>
+                            )}
                           </button>
                         )}
 
@@ -4091,13 +4123,13 @@ export default function App() {
                 >
                   Swap restricted ingredients
                 </button>
-                <button
-                  onClick={() => handleRunAICoach("I don't have buttermilk, what can I use?")}
-                  className="px-3 py-1.5 rounded-full bg-white border border-borderWarm text-espresso text-xs font-semibold"
-                >
-                  Pantry substitute
-                </button>
-              </div>
+               // <button
+                 // onClick={() => handleRunAICoach("I don't have an ingredient, what can I use instead?")}
+                  //className="px-3 py-1.5 rounded-full bg-white border border-borderWarm text-espresso text-xs font-semibold"
+                //>
+                 // Pantry substitute
+                //</button>
+              //</div>
 
               <div className="flex gap-2">
                 <input
