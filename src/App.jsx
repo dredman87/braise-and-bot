@@ -1408,17 +1408,17 @@ export default function App() {
 
   const availableTags = useMemo(() => ['All', ...allTagsDirectory.map(t => t.name)], [allTagsDirectory]);
 
-  const handleDeleteTagGlobally = async (tagToDelete) => {
+  const handleDeleteTagGlobally = (tagToDelete) => {
     const lowerTarget = tagToDelete.toLowerCase();
-    const affected = cloudRecipes.filter(
-      r => r.tags && r.tags.some(t => t.toLowerCase() === lowerTarget)
+    setRecipes(prev =>
+      prev.map(r => {
+        if (!r.tags || !r.tags.some(t => t.toLowerCase() === lowerTarget)) return r;
+        return {
+          ...r,
+          tags: r.tags.filter(t => t.toLowerCase() !== lowerTarget)
+        };
+      })
     );
-    for (const r of affected) {
-      await persistRecipe({
-        ...r,
-        tags: r.tags.filter(t => t.toLowerCase() !== lowerTarget)
-      });
-    }
     if (selectedTag.toLowerCase() === lowerTarget) setSelectedTag('All');
     setConfirmDeleteTagName(null);
     showToast(`Deleted #${tagToDelete}`, 'Removed from recipes.', 'info');
