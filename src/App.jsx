@@ -1347,6 +1347,7 @@ export default function App() {
   const [evtTime, setEvtTime] = useState('18:00');
   const [evtGuests, setEvtGuests] = useState(8);
   const [evtRecipeIds, setEvtRecipeIds] = useState([]);
+  const [evtSearchQuery, setEvtSearchQuery] = useState('');
   const [openEventId, setOpenEventId] = useState(null);
   const [eventDetailTab, setEventDetailTab] = useState('timeline');
   const [checkedEventSteps, setCheckedEventSteps] = useState({});
@@ -2633,12 +2634,46 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-muted mb-2">
-                    Select Courses from Cookbook ({evtRecipeIds.length} selected)
-                  </label>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <label className="text-xs font-bold text-muted">
+                      Select Courses from Cookbook ({evtRecipeIds.length} selected)
+                    </label>
+                    <div className="relative w-full sm:w-64">
+                      <span className="absolute left-3 top-2 flex items-center justify-center pointer-events-none">
+                        <SearchKitchenIcon />
+                      </span>
+                      <input
+                        type="text"
+                        value={evtSearchQuery}
+                        onChange={e => setEvtSearchQuery(e.target.value)}
+                        placeholder="Filter courses by name or tag..."
+                        className="w-full pl-9 pr-7 py-1.5 rounded-xl border border-borderWarm bg-cream/50 text-xs focus:outline-none focus:border-terracotta"
+                      />
+                      {evtSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setEvtSearchQuery('')}
+                          className="absolute right-2 top-1.5 text-muted hover:text-espresso text-xs font-bold"
+                          title="Clear search"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto p-1">
-                    {myCookbookRecipes.map(r => {
-                      const checked = evtRecipeIds.includes(r.id);
+                    {myCookbookRecipes
+                      .filter(r => {
+                        const q = evtSearchQuery.toLowerCase().trim();
+                        if (!q) return true;
+                        return (
+                          r.title.toLowerCase().includes(q) ||
+                          r.category.toLowerCase().includes(q) ||
+                          (r.tags && r.tags.some(t => t.toLowerCase().includes(q)))
+                        );
+                      })
+                      .map(r => {
+                        const checked = evtRecipeIds.includes(r.id);
                       return (
                         <div
                           key={r.id}
