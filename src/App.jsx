@@ -1342,6 +1342,7 @@ export default function App() {
   const [aiCoachRecipeId, setAiCoachRecipeId] = useState(null);
   const [aiCoachInput, setAiCoachInput] = useState('');
   const [aiCoachResponse, setAiCoachResponse] = useState(null);
+  const [isCoaching, setIsCoaching] = useState(false);
 
   // Create / Edit Recipe State
   const [editingRecipeId, setEditingRecipeId] = useState(null);
@@ -1705,20 +1706,43 @@ export default function App() {
     if (matches.length > 0) {
       const defaultPrompt = `Substitute my restricted ingredients (${matches.join(', ')})`;
       setAiCoachInput(defaultPrompt);
-      setAiCoachResponse(getAICoachSuggestion(recipe, defaultPrompt, activeRestrictions));
+      handleRunAICoach(defaultPrompt, recipe);
     } else {
       setAiCoachInput('');
       setAiCoachResponse(null);
     }
   };
 
-  const handleRunAICoach = (customQ) => {
+  const handleRunAICoach = async (customQ, targetRecipeOverride) => {
+    const targetRecipe = targetRecipeOverride || aiCoachRecipe;
     const queryToUse = customQ || aiCoachInput;
-    if (!queryToUse.trim() || !aiCoachRecipe) return;
+    if (!queryToUse.trim() || !targetRecipe) return;
     setAiCoachInput(queryToUse);
-    setAiCoachResponse(getAICoachSuggestion(aiCoachRecipe, queryToUse, activeRestrictions));
+    setIsCoaching(true);
+    try {
+      const res = await fetch('/api/ai-chef', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'coach',
+          recipe: targetRecipe,
+          userQuery: queryToUse,
+          restrictions: activeRestrictions
+        })
+      });
+      if (!res.ok) throw new Error('AI Coach API fallback');
+      const data = await res.json();
+      setAiCoachResponse({
+        summary: data.summary || 'Here are my substitution suggestions:',
+        swaps: Array.isArray(data.swaps) ? data.swaps : []
+      });
+    } catch (err) {
+      setAiCoachResponse(getAICoachSuggestion(targetRecipe, queryToUse, activeRestrictions));
+    } finally {
+      setIsCoaching(false);
+    }
   };
-
+  
   const handleApplyAISwap = async (swap) => {
     if (!aiCoachRecipe) return;
     const applySwapToList = (ingredientsList) =>
@@ -4335,18 +4359,35 @@ export default function App() {
                   type="text"
                   value={aiCoachInput}
                   onChange={e => setAiCoachInput(e.target.value)}
-                  placeholder="Ask for any swap..."
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleRunAICoach();
+                    }
+                  }}
+                  placeholder="Ask for any swap (e.g., 'I'm out of buttermilk' or 'Make it dairy-free')..."
                   className="flex-1 px-3.5 py-2.5 rounded-xl border border-borderWarm bg-white text-xs"
                 />
                 <button
                   onClick={() => handleRunAICoach()}
-                  className="px-4 py-2.5 rounded-xl bg-espresso text-cream text-xs font-bold"
+                  disabled={isCoaching || !aiCoachInput.trim()}
+                  className="px-4 py-2.5 rounded-xl bg-espresso text-cream text-xs font-bold disabled:opacity-50"
                 >
-                  Ask
+                  {isCoaching ? 'Thinking...' : 'Ask'}
                 </button>
               </div>
 
-              {aiCoachResponse && (
+              {isCoaching && (
+                <div className="p-4 rounded-2xl bg-parchment/80 border border-terracotta/30 flex items-center gap-3 animate-slide-up">
+                  <BraiseBotMascot size={54} animated={true} cropped={true} uid="coach_loading" />
+                  <div className="text-xs">
+                    <div className="font-bold text-espresso">Braise &amp; Bot is thinking...</div>
+                    <div className="text-muted mt-0.5">Checking ingredients, ratios, and your dietary guardrails</div>
+                  </div>
+                </div>
+              )}
+
+              {!isCoaching && aiCoachResponse && (
                 <div className="p-4 rounded-2xl bg-white border border-borderWarm space-y-3">
                   <p className="text-xs text-espresso leading-relaxed">{aiCoachResponse.summary}</p>
                   {aiCoachResponse.swaps && aiCoachResponse.swaps.map((swap, i) => (
