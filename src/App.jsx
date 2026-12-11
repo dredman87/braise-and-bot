@@ -3007,14 +3007,63 @@ export default function App() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-muted mb-1">Cook (mins)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={draftCook}
-                      onChange={e => setDraftCook(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-borderWarm text-sm"
-                    />
+                    <label className="block text-xs font-bold text-muted mb-1">
+                      Cook Time ({Math.floor((Number(draftCook) || 0) / 60)}h {(Number(draftCook) || 0) % 60}m)
+                    </label>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <div className="relative flex items-center">
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="0"
+                          value={Math.floor((Number(draftCook) || 0) / 60) || ''}
+                          onChange={e => {
+                            const hrs = Math.max(0, parseInt(e.target.value, 10) || 0);
+                            const remMins = (Number(draftCook) || 0) % 60;
+                            setDraftCook(hrs * 60 + remMins);
+                          }}
+                          className="w-full pl-2.5 pr-6 py-2 rounded-xl border border-borderWarm text-sm"
+                        />
+                        <span className="absolute right-2 text-[11px] font-bold text-muted pointer-events-none">hr</span>
+                      </div>
+                      <div className="relative flex items-center">
+                        <input
+                          type="number"
+                          min="0"
+                          max="59"
+                          placeholder="0"
+                          value={(Number(draftCook) || 0) % 60 || ''}
+                          onChange={e => {
+                            const hrs = Math.floor((Number(draftCook) || 0) / 60);
+                            const mins = Math.max(0, parseInt(e.target.value, 10) || 0);
+                            setDraftCook(hrs * 60 + mins);
+                          }}
+                          className="w-full pl-2.5 pr-6 py-2 rounded-xl border border-borderWarm text-sm"
+                        />
+                        <span className="absolute right-2 text-[11px] font-bold text-muted pointer-events-none">m</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {[
+                        { label: '30m', mins: 30 },
+                        { label: '1h', mins: 60 },
+                        { label: '4h', mins: 240 },
+                        { label: '8h', mins: 480 }
+                      ].map(preset => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => setDraftCook(preset.mins)}
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition ${
+                            Number(draftCook) === preset.mins
+                              ? 'bg-terracotta text-white border-terracotta'
+                              : 'bg-parchment/70 text-muted border-borderWarm hover:text-espresso'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
