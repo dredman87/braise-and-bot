@@ -12,7 +12,74 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { mode, promptText, category, restrictions, rawText, fileNameHint } = req.body || {};
+    const { mode, promptText, category, restrictions, rawText, fileNameHint, recipe, userQuery } = req.body || {};
+
+    if (mode === 'coach' && recipe) {
+      const exclusionNote =
+        restrictions && restrictions.length > 0
+          ? `User dietary exclusions (MUST NEVER recommend these): ${restrictions.join(', ')}.`
+          : 'No dietary exclusions.';
+
+      const coachPrompt = `You are Braise & Bot, a friendly, practical AI Sous-Chef.
+The user is looking at the recipe "${recipe.title}" with these ingredients:
+${(recipe.ingredients || []).map(i => `- ${i.usQty} ${i.usUnit} (${i.grams}g) ${i.name}`).join('\n')}
+
+${exclusionNote}
+User's question or request: "${userQuery || 'Suggest helpful ingredient swaps'}"
+
+Answer their question clearly and concisely in "summary" (2-3 sentences max). If specific ingredients in the recipe should be replaced based on their question or dietary exclusions, include them in "swaps". For each swap, "originalMatch" MUST be a substring that appears in the existing ingredient's name so the app can match and replace it.`;
+
+      const coachPayload = {
+        contents: [{ parts: [{ text: coachPrompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              summary: { type: 'STRING' },
+              swaps: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    originalMatch: { type: 'STRING' },
+                    replacementName: { type: 'STRING' },
+                    usQty: { type: 'NUMBER' },
+                    usUnit: { type: 'STRING' },
+                    grams: { type: 'NUMBER' },
+                    reason: { type: 'STRING' }
+                  },
+                  required: ['originalMatch', 'replacementName', 'usQty', 'usUnit', 'grams', 'reason']
+                }
+              }
+            },
+            required: ['summary', 'swaps']
+          }
+        }
+      };
+
+      const coachRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(coachPayload)
+        }
+      );
+
+      if (!coachRes.ok) {
+        const errText = await coachRes.text();
+        return res.status(coachRes.status).json({ error: errText });
+      }
+
+      const coachData = await coachRes.json();
+      const coachJson = coachData?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!coachJson) {
+        return res.status(500).json({ error: 'Empty AI coach response' });
+      }
+
+      return res.status(200).json(JSON.parse(coachJson));
+    }
 
     const instruction =
       mode === 'doc'
