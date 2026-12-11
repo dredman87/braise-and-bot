@@ -1860,6 +1860,9 @@ export default function App() {
       const line = lines[i];
       if (/^ingredients?:?$/i.test(line)) { section = 'ingredients'; continue; }
       if (/^(instructions?|directions?|steps?|method|preparation):?$/i.test(line)) { section = 'steps'; continue; }
+      if (/^(prep(\s*time)?|cook(\s*time)?|total(\s*time)?|ready\s*in|serving\s*size|yield|servings|calories|author|course|cuisine)\s*:.*$/i.test(line)) {
+        continue;
+      }
       const cleanedLine = line.replace(/^[-•*]\s*/, '');
       const match = cleanedLine.match(unitRegex);
       if (section === 'ingredients' || (section === 'auto' && match)) {
@@ -3098,7 +3101,7 @@ export default function App() {
                           }}
                           className="col-span-2 px-2 py-1.5 rounded-lg border border-borderWarm text-xs"
                         />
-                        <div className="col-span-3 relative flex items-center">
+                        <div className="col-span-2 relative flex items-center">
                           <input
                             type="number"
                             step="any"
@@ -3109,10 +3112,18 @@ export default function App() {
                               copy[idx].grams = e.target.value;
                               setDraftIngredients(copy);
                             }}
-                            className="w-full pl-2 pr-6 py-1.5 rounded-lg border border-borderWarm text-xs bg-oliveLight/40 font-medium"
+                            className="w-full pl-2 pr-5 py-1.5 rounded-lg border border-borderWarm text-xs bg-oliveLight/40 font-medium"
                           />
-                          <span className="absolute right-2 text-[11px] font-bold text-olive pointer-events-none">g</span>
+                          <span className="absolute right-1.5 text-[11px] font-bold text-olive pointer-events-none">g</span>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => setDraftIngredients(draftIngredients.filter((_, i) => i !== idx))}
+                          className="col-span-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 text-xs font-bold flex items-center justify-center"
+                          title="Remove ingredient line"
+                        >
+                          ✕
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -3132,18 +3143,27 @@ export default function App() {
                   </div>
                   <div className="space-y-2">
                     {draftSteps.map((step, idx) => (
-                      <textarea
-                        key={idx}
-                        rows="2"
-                        placeholder={`Step ${idx + 1}...`}
-                        value={step}
-                        onChange={e => {
-                          const copy = [...draftSteps];
-                          copy[idx] = e.target.value;
-                          setDraftSteps(copy);
-                        }}
-                        className="w-full px-3 py-1.5 rounded-lg border border-borderWarm text-xs"
-                      />
+                      <div key={idx} className="flex items-start gap-2">
+                        <textarea
+                          rows="2"
+                          placeholder={`Step ${idx + 1}...`}
+                          value={step}
+                          onChange={e => {
+                            const copy = [...draftSteps];
+                            copy[idx] = e.target.value;
+                            setDraftSteps(copy);
+                          }}
+                          className="flex-1 px-3 py-1.5 rounded-lg border border-borderWarm text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setDraftSteps(draftSteps.filter((_, i) => i !== idx))}
+                          className="w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 text-xs font-bold shrink-0 flex items-center justify-center mt-0.5"
+                          title="Remove step"
+                        >
+                          ✕
+                        </button>
+                      </div>
                     ))}
                   </div>
                 </div>
