@@ -2021,11 +2021,17 @@ export default function App() {
     }
     try {
       const compressedDataUrl = await compressDishImage(file);
-      const isDirectOwner = recipe.authorId === currentUser.id && !recipe.isStarter;
+      const canEditDirectly =
+        (recipe.authorId === currentUser.id && !recipe.isStarter) ||
+        (recipe.isStarter && isCurrentUserOwner);
 
-      if (isDirectOwner) {
+      if (canEditDirectly) {
         await persistRecipe({ ...recipe, image: compressedDataUrl });
-        showToast('Photo Updated!', 'Your recipe photo was updated.', 'success');
+        showToast(
+          'Photo Updated!',
+          recipe.isStarter ? 'Starter recipe photo updated for everyone.' : 'Your recipe photo was updated.',
+          'success'
+        );
       } else {
         const personalCopy = {
           ...recipe,
@@ -3793,7 +3799,8 @@ export default function App() {
                     <label className="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-espresso/85 text-cream text-xs font-bold shadow-md cursor-pointer hover:bg-terracotta transition flex items-center gap-1.5">
                       <span>Photo:</span>
                       <span>
-                        {openRecipe.authorId === currentUser.id && !openRecipe.isStarter
+                        {(openRecipe.authorId === currentUser.id && !openRecipe.isStarter) ||
+                        (openRecipe.isStarter && isCurrentUserOwner)
                           ? 'Change Photo'
                           : 'Use My Photo'}
                       </span>
