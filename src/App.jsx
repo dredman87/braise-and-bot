@@ -1130,11 +1130,12 @@ export default function App() {
     };
   }, []);
 
-  // Merge starter recipes with cloud/custom recipes
+  // Merge starter recipes with cloud/custom recipes (respecting Owner-deleted starters)
   const recipes = useMemo(() => {
     const cloudIds = new Set(cloudRecipes.map(r => r.id));
+    const visibleCloud = cloudRecipes.filter(r => !r.isDeletedStarter);
     const starters = STARTER_RECIPES.filter(s => !cloudIds.has(s.id));
-    return [...cloudRecipes, ...starters];
+    return [...visibleCloud, ...starters];
   }, [cloudRecipes]);
 
   // Cloud persistence helpers
@@ -2181,10 +2182,19 @@ export default function App() {
   };
 
   const handleDeleteRecipe = async (recipeId) => {
-    await removeRecipeRecord(recipeId);
+    const isStarterRecipe = STARTER_RECIPES.some(s => s.id === recipeId);
+    if (isStarterRecipe) {
+      await persistRecipe({ id: recipeId, isDeletedStarter: true });
+    } else {
+      await removeRecipeRecord(recipeId);
+    }
     setOpenRecipeId(null);
     setConfirmDeleteRecipeId(null);
-    showToast('Recipe Deleted', 'Removed from your cookbook.', 'info');
+    showToast(
+      'Recipe Deleted',
+      isStarterRecipe ? 'Starter recipe removed for everyone.' : 'Removed from your cookbook.',
+      'info'
+    );
   };
 
   // --- EVENT HANDLERS ---
