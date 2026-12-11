@@ -409,6 +409,38 @@ function SearchKitchenIcon() {
   );
 }
 
+function TrashCanIcon({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4.5 7H19.5"
+        stroke="#C85A32"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <path
+        d="M9.5 7V5.2C9.5 4.54 10.04 4 10.7 4H13.3C13.96 4 14.5 4.54 14.5 5.2V7"
+        stroke="#875E38"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M6.8 7L7.6 18.6C7.68 19.67 8.57 20.5 9.64 20.5H14.36C15.43 20.5 16.32 19.67 16.4 18.6L17.2 7H6.8Z"
+        fill="#FAF6F0"
+        stroke="#C85A32"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10.3 10.5V16.8M13.7 10.5V16.8"
+        stroke="#C99A45"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 function SharedClocheIcon() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1410,17 +1442,17 @@ export default function App() {
 
   const availableTags = useMemo(() => ['All', ...allTagsDirectory.map(t => t.name)], [allTagsDirectory]);
 
-  const handleDeleteTagGlobally = (tagToDelete) => {
+  const handleDeleteTagGlobally = async (tagToDelete) => {
     const lowerTarget = tagToDelete.toLowerCase();
-    setRecipes(prev =>
-      prev.map(r => {
-        if (!r.tags || !r.tags.some(t => t.toLowerCase() === lowerTarget)) return r;
-        return {
-          ...r,
-          tags: r.tags.filter(t => t.toLowerCase() !== lowerTarget)
-        };
-      })
+    const affected = recipes.filter(
+      r => r.tags && r.tags.some(t => t.toLowerCase() === lowerTarget)
     );
+    for (const r of affected) {
+      await persistRecipe({
+        ...r,
+        tags: r.tags.filter(t => t.toLowerCase() !== lowerTarget)
+      });
+    }
     if (selectedTag.toLowerCase() === lowerTarget) setSelectedTag('All');
     setConfirmDeleteTagName(null);
     showToast(`Deleted #${tagToDelete}`, 'Removed from recipes.', 'info');
@@ -4378,10 +4410,12 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => { setSelectedTag(item.name); setTagManagerOpen(false); }}
-                      className="flex-1 text-left flex items-center justify-between gap-2 pr-1"
+                      className="flex-1 min-w-0 text-left flex items-center justify-between gap-2 pr-1"
                     >
-                      <span className="text-xs font-bold text-espresso">#{item.name}</span>
-                      <span className="px-2 py-0.5 rounded-full bg-parchment text-muted text-[10px] font-bold">
+                      <span className="text-xs font-bold text-espresso truncate" title={`#${item.name}`}>
+                        #{item.name}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-parchment text-muted text-[10px] font-bold shrink-0">
                         {item.count}
                       </span>
                     </button>
@@ -4390,9 +4424,10 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteTagName(item.name)}
-                        className="w-7 h-7 rounded-lg bg-red-50 text-red-600 text-xs font-bold flex items-center justify-center shrink-0"
+                        className="w-7 h-7 rounded-lg bg-parchment/80 hover:bg-terracotta/15 border border-borderWarm flex items-center justify-center shrink-0 transition"
+                        title={`Delete #${item.name}`}
                       >
-                        🗑️
+                        <TrashCanIcon size={14} />
                       </button>
                     ) : (
                       <div className="flex items-center gap-1 shrink-0">
