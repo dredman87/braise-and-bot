@@ -2880,9 +2880,10 @@ export default function App() {
                   </span>
                   <div>
                     <strong>Active Dietary Guardrails:</strong>{' '}
-                  {activeRestrictions.length > 0
-                    ? `AI Chef will strictly exclude: ${activeRestrictions.join(', ')}.`
-                    : 'No dietary restrictions set in your profile.'}
+                    {activeRestrictions.length > 0
+                      ? `AI Chef will strictly exclude: ${activeRestrictions.join(', ')}.`
+                      : 'No dietary restrictions set in your profile.'}
+                  </div>
                 </div>
 
                 <div>
