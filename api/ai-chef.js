@@ -1,12 +1,14 @@
 // Serverless endpoint for Vercel (/api/ai-chef)
 // Keeps GEMINI_API_KEY secret on the server ($0/month on Gemini Free Tier)
 
+const VALID_CATEGORIES = ['Mains', 'Sides', 'Baking', 'Breakfast', 'Sauces & Rubs', 'Drinks & Cocktails'];
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     return res.status(503).json({ error: 'GEMINI_API_KEY not configured on Vercel' });
   }
@@ -76,7 +78,7 @@ Answer their question clearly and concisely in "summary" (2-3 sentences max). If
 
     const instruction =
       mode === 'doc'
-        ? `Extract a structured cooking or cocktail recipe from the following document text (filename: "${fileNameHint || 'Google Doc'}"). Write a brief, appetizing 1-2 sentence description in "notes", convert measurements accurately, estimate gram weights for each ingredient, and suggest 2-4 concise tags (such as "Japanese", "Meal Prep", "BBQ", "Cocktail").\n\nDOCUMENT TEXT:\n${(rawText || '').slice(0, 14000)}`
+        ? `Extract a structured cooking or cocktail recipe from the following document text (filename: "${fileNameHint || 'Google Doc'}"). Set "category" to one of: ${VALID_CATEGORIES.join(', ')}. Write a brief, appetizing 1-2 sentence description in "notes", convert measurements accurately, estimate gram weights for each ingredient, and suggest 2-4 concise tags (such as "Japanese", "Meal Prep", "BBQ", "Cocktail").\n\nDOCUMENT TEXT:\n${(rawText || '').slice(0, 14000)}`
         : `You are an expert family chef and mixologist. The user wrote: "${promptText || ''}".
 Preferred Category: "${category || 'Mains'}".
 ${
@@ -85,7 +87,7 @@ ${
     : 'No dietary exclusions.'
 }
 
-Create a delicious, authentic recipe or cocktail matching what the user asked for (if they asked for a drink or cocktail like an Old Fashioned, set category to "Drinks & Cocktails" and make a proper cocktail recipe). Include a mouthwatering 1-2 sentence brief description in "notes", accurate US measurements AND estimated weight in grams for every ingredient, plus 2-4 concise tags.`;
+Create a delicious, authentic recipe or cocktail matching what the user asked for (if they asked for a drink or cocktail like an Old Fashioned, set category to "Drinks & Cocktails" and make a proper cocktail recipe). Set "category" to one of: ${VALID_CATEGORIES.join(', ')}. Include a mouthwatering 1-2 sentence brief description in "notes", accurate US measurements AND estimated weight in grams for every ingredient, plus 2-4 concise tags.`;
 
     const payload = {
       contents: [{ parts: [{ text: instruction }] }],
@@ -95,10 +97,7 @@ Create a delicious, authentic recipe or cocktail matching what the user asked fo
           type: 'OBJECT',
           properties: {
             title: { type: 'STRING' },
-            category: {
-              type: 'STRING',
-              enum: ['Mains', 'Sides', 'Baking', 'Breakfast', 'Sauces & Rubs', 'Drinks & Cocktails']
-            },
+            category: { type: 'STRING' },
             tags: { type: 'ARRAY', items: { type: 'STRING' } },
             baseServings: { type: 'NUMBER' },
             prepTime: { type: 'NUMBER' },
@@ -138,14 +137,19 @@ Create a delicious, authentic recipe or cocktail matching what the user asked fo
       return res.status(500).json({ error: 'Empty AI response' });
     }
 
-    return res.status(200).json(JSON.parse(rawJson));
+    const parsed = JSON.parse(rawJson);
+    if (!VALID_CATEGORIES.includes(parsed.category)) {
+      parsed.category = VALID_CATEGORIES.includes(category) ? category : 'Mains';
+    }
+
+    return res.status(200).json(parsed);
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Server error' });
   }
 }
 
 async function callGeminiWithFallback(apiKey, payload) {
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
   let lastRes = null;
   for (const model of models) {
     lastRes = await fetch(
