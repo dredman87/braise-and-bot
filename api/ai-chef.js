@@ -58,14 +58,7 @@ Answer their question clearly and concisely in "summary" (2-3 sentences max). If
         }
       };
 
-      const coachRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(coachPayload)
-        }
-      );
+      const coachRes = await callGeminiWithFallback(apiKey, coachPayload);
 
       if (!coachRes.ok) {
         const errText = await coachRes.text();
@@ -83,8 +76,8 @@ Answer their question clearly and concisely in "summary" (2-3 sentences max). If
 
     const instruction =
       mode === 'doc'
-        ? `Extract a structured cooking recipe from the following document text (filename: "${fileNameHint || 'Google Doc'}"). Write a brief, appetizing 1-2 sentence description of the meal in "notes", convert measurements accurately, estimate gram weights for each ingredient, and suggest 2-4 concise cuisine/prep tags (such as "Japanese", "Meal Prep", "BBQ", "Baking").\n\nDOCUMENT TEXT:\n${(rawText || '').slice(0, 14000)}`
-        : `You are an expert family chef. The user wrote: "${promptText || ''}".
+        ? `Extract a structured cooking or cocktail recipe from the following document text (filename: "${fileNameHint || 'Google Doc'}"). Write a brief, appetizing 1-2 sentence description in "notes", convert measurements accurately, estimate gram weights for each ingredient, and suggest 2-4 concise tags (such as "Japanese", "Meal Prep", "BBQ", "Cocktail").\n\nDOCUMENT TEXT:\n${(rawText || '').slice(0, 14000)}`
+        : `You are an expert family chef and mixologist. The user wrote: "${promptText || ''}".
 Preferred Category: "${category || 'Mains'}".
 ${
   restrictions && restrictions.length > 0
@@ -92,7 +85,7 @@ ${
     : 'No dietary exclusions.'
 }
 
-Create a delicious, practical recipe primarily using the ingredients the user mentioned (plus basic pantry staples like oil, salt, pepper, garlic, or broth). Include a mouthwatering 1-2 sentence brief description of the finished dish in "notes", accurate US measurements AND estimated weight in grams for every ingredient, plus 2-4 concise cuisine/prep tags (e.g., "Japanese", "Meal Prep", "One-Pot", "BBQ").`;
+Create a delicious, authentic recipe or cocktail matching what the user asked for (if they asked for a drink or cocktail like an Old Fashioned, set category to "Drinks & Cocktails" and make a proper cocktail recipe). Include a mouthwatering 1-2 sentence brief description in "notes", accurate US measurements AND estimated weight in grams for every ingredient, plus 2-4 concise tags.`;
 
     const payload = {
       contents: [{ parts: [{ text: instruction }] }],
@@ -132,14 +125,7 @@ Create a delicious, practical recipe primarily using the ingredients the user me
       }
     };
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }
-    );
+    const geminiRes = await callGeminiWithFallback(apiKey, payload);
 
     if (!geminiRes.ok) {
       const errText = await geminiRes.text();
@@ -156,4 +142,21 @@ Create a delicious, practical recipe primarily using the ingredients the user me
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Server error' });
   }
+}
+
+async function callGeminiWithFallback(apiKey, payload) {
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  let lastRes = null;
+  for (const model of models) {
+    lastRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }
+    );
+    if (lastRes.ok) return lastRes;
+  }
+  return lastRes;
 }
