@@ -1730,14 +1730,20 @@ export default function App() {
           restrictions: activeRestrictions
         })
       });
-      if (!res.ok) throw new Error('AI Coach API fallback');
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Server error (${res.status})`);
+      }
       setAiCoachResponse({
         summary: data.summary || 'Here are my substitution suggestions:',
         swaps: Array.isArray(data.swaps) ? data.swaps : []
       });
     } catch (err) {
-      setAiCoachResponse(getAICoachSuggestion(targetRecipe, queryToUse, activeRestrictions));
+      const fallback = getAICoachSuggestion(targetRecipe, queryToUse, activeRestrictions);
+      setAiCoachResponse({
+        ...fallback,
+        summary: `⚠️ AI Connection Note (${err.message}): Make sure api/ai-chef.js is in your root /api folder and GEMINI_API_KEY is set in Vercel.`
+      });
     } finally {
       setIsCoaching(false);
     }
