@@ -2512,7 +2512,7 @@ export default function App() {
               }}
               className="flex items-center gap-2 bg-white border border-borderWarm px-3 py-1.5 rounded-xl shadow-sm hover:border-terracotta transition"
             >
-              <span className="text-base">{currentUser ? (currentUser.isOwner ? <OwnerCrownIcon size="{15}"/> : currentUser.avatar) : '👤'}</span>
+              <span className="text-base">{currentUser ? (currentUser.isOwner ? <OwnerCrownIcon size={15} /> : currentUser.avatar) : '👤'}</span>
               <span className="text-xs font-semibold text-espresso">
                 {currentUser ? currentUser.name : 'Guest'}
               </span>
