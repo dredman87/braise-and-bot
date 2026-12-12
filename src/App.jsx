@@ -3372,7 +3372,6 @@ export default function App() {
                   {editingRecipeId ? 'Save Updated Recipe' : 'Save to My Private Cookbook'}
                 </button>
               </form>
-            )}
           </div>
         )}
 
