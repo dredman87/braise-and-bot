@@ -1865,8 +1865,8 @@ export default function App() {
           restrictions: activeRestrictions
         })
       });
-      if (!res.ok) throw new Error('Serverless AI fallback');
-      const generated = await res.json();
+      const generated = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(generated.error || `HTTP ${res.status}`);
       const fallback = buildFallbackPantryRecipe(aiPrompt, aiCategory, activeRestrictions);
 
       setDraftTitle(generated.title || fallback.title);
@@ -1898,7 +1898,7 @@ export default function App() {
       setDraftIngredients(fallback.ingredients);
       setDraftSteps(fallback.steps);
       setCreateMode('manual');
-      showToast('AI Recipe Created', 'Built from your listed ingredients! Review and hit Save.', 'success');
+      showToast('Offline Recipe Fallback Used', `API note: ${(err?.message || 'Offline').slice(0, 120)}`, 'warning');
     } finally {
       setIsGenerating(false);
     }
