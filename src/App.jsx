@@ -3372,10 +3372,11 @@ export default function App() {
                   {editingRecipeId ? 'Save Updated Recipe' : 'Save to My Private Cookbook'}
                 </button>
               </form>
-          </div>
-        )}
+            )}
+            </div>
+          )}
 
-        {/* PROFILE TAB */}
+          {/* PROFILE TAB */}
         {activeTab === 'profile' && (
           <div className="max-w-xl mx-auto">
             <div className="bg-white rounded-3xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-5">
