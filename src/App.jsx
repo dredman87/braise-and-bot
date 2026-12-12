@@ -436,6 +436,97 @@ function GuardrailShieldIcon({ size = 16 }) {
   );
 }
 
+function OwnerCrownIcon({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 18L5.2 7.5L10.2 12L12 6.5L13.8 12L18.8 7.5L20.5 18H3.5Z"
+        fill="#F2D184"
+        stroke="#C85A32"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="4"
+        y="18"
+        width="16"
+        height="2.6"
+        rx="1.3"
+        fill="#C99A45"
+        stroke="#8A6222"
+        strokeWidth="1"
+      />
+      <circle cx="12" cy="5.2" r="1.3" fill="#C85A32" />
+    </svg>
+  );
+}
+
+function DocRecipeIcon({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6.5 3.5H14.5L18.5 7.5V20.5H6.5V3.5Z"
+        fill="#FAF6F0"
+        stroke="#4A5D4E"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14.5 3.5V7.5H18.5"
+        fill="#E8EDE9"
+        stroke="#4A5D4E"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.5 12H15.5M9.5 15.5H13.5"
+        stroke="#C85A32"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function ManualRecipeIcon({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M15.8 3.8L20.2 8.2L9.4 19L4.2 19.8L5 14.6L15.8 3.8Z"
+        fill="#FAF6F0"
+        stroke="#4A5D4E"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14.2 5.4L18.6 9.8"
+        stroke="#C99A45"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M4.2 19.8L8.4 18.9L5.1 15.6L4.2 19.8Z"
+        fill="#C85A32"
+      />
+    </svg>
+  );
+}
+
+function AiSparkIcon({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 2.8L14.3 9.2L20.7 11.5L14.3 13.8L12 20.2L9.7 13.8L3.3 11.5L9.7 9.2L12 2.8Z"
+        fill="#F4A259"
+        stroke="#C85A32"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <circle cx="19" cy="5.2" r="1.4" fill="#C99A45" />
+    </svg>
+  );
+}
+
 function TrashCanIcon({ size = 14 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -2407,10 +2498,10 @@ export default function App() {
             {isCurrentUserOwner && (
               <button
                 onClick={() => setAdminPortalOpen(true)}
-                className="w-9 h-9 rounded-full bg-amber-100 border border-amber-300 text-amber-800 flex items-center justify-center shadow-xs hover:bg-amber-200 transition"
+                className="w-9 h-9 rounded-full bg-parchment border border-borderWarm flex items-center justify-center shadow-xs hover:border-terracotta transition"
                 title="Chef / Admin Portal"
               >
-                👑
+                <OwnerCrownIcon size={17} />
               </button>
             )}
 
@@ -2421,7 +2512,7 @@ export default function App() {
               }}
               className="flex items-center gap-2 bg-white border border-borderWarm px-3 py-1.5 rounded-xl shadow-sm hover:border-terracotta transition"
             >
-              <span className="text-base">{currentUser ? currentUser.avatar : '👤'}</span>
+              <span className="text-base">{currentUser ? (currentUser.isOwner ? <OwnerCrownIcon size="{15}"/> : currentUser.avatar) : '👤'}</span>
               <span className="text-xs font-semibold text-espresso">
                 {currentUser ? currentUser.name : 'Guest'}
               </span>
@@ -2852,21 +2943,24 @@ export default function App() {
                 <div className="bg-parchment p-1 rounded-xl border border-borderWarm flex text-xs font-bold">
                   <button
                     onClick={() => setCreateMode('ai')}
-                    className={`px-2.5 py-1.5 rounded-lg transition ${createMode === 'ai' ? 'bg-terracotta text-white' : 'text-muted'}`}
+                    className={`px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 transition ${createMode === 'ai' ? 'bg-terracotta text-white' : 'text-muted'}`}
                   >
-                    ✨ AI Chef
+                    <AiSparkIcon size={14} />
+                    <span>AI Chef</span>
                   </button>
                   <button
                     onClick={() => setCreateMode('doc')}
-                    className={`px-2.5 py-1.5 rounded-lg transition ${createMode === 'doc' ? 'bg-olive text-white' : 'text-muted'}`}
+                    className={`px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 transition ${createMode === 'doc' ? 'bg-olive text-white' : 'text-muted'}`}
                   >
-                    📄 Doc / Upload
+                    <DocRecipeIcon size={14} />
+                    <span>Doc / Upload</span>
                   </button>
                   <button
                     onClick={() => setCreateMode('manual')}
-                    className={`px-2.5 py-1.5 rounded-lg transition ${createMode === 'manual' ? 'bg-espresso text-cream' : 'text-muted'}`}
+                    className={`px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1 transition ${createMode === 'manual' ? 'bg-espresso text-cream' : 'text-muted'}`}
                   >
-                    ✍️ Manual
+                    <ManualRecipeIcon size={14} />
+                    <span>Manual</span>
                   </button>
                 </div>
               )}
@@ -2915,9 +3009,10 @@ export default function App() {
                   <button
                     onClick={handleGenerateWithAI}
                     disabled={isGenerating || !aiPrompt.trim()}
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-terracotta text-white font-bold text-sm hover:bg-terracottaDark disabled:opacity-50 transition"
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-terracotta text-white font-bold text-sm hover:bg-terracottaDark disabled:opacity-50 transition inline-flex items-center justify-center gap-1.5"
                   >
-                    {isGenerating ? '✨ AI Sous-Chef is creating...' : '✨ Create Recipe from Ingredients'}
+                    <AiSparkIcon size={15} />
+                    <span>{isGenerating ? 'AI Sous-Chef is creating...' : 'Create Recipe from Ingredients'}</span>
                   </button>
                 </div>
 
@@ -2957,7 +3052,10 @@ export default function App() {
                 ) : (
                   <>
                     <div className="p-4 rounded-2xl bg-oliveLight/70 border border-olive/25 space-y-2">
-                      <h3 className="text-sm font-bold text-espresso">📄 Import from Google Docs or Word (.docx / .doc)</h3>
+                      <h3 className="text-sm font-bold text-espresso inline-flex items-center gap-1.5">
+                        <DocRecipeIcon size={15} />
+                        <span>Import from Google Docs or Word (.docx / .doc)</span>
+                      </h3>
                       <p className="text-xs text-muted leading-relaxed">
                         In Google Docs, tap <strong>File → Download → Microsoft Word (.docx)</strong> and upload it below, or paste your recipe text directly.
                       </p>
