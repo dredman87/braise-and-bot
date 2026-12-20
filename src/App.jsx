@@ -2362,20 +2362,56 @@ export default function App() {
     setActiveTab('cookbook');
   };
 
-  const moveIngredient = (idx, direction) => {
-    const targetIdx = idx + direction;
-    if (targetIdx < 0 || targetIdx >= draftIngredients.length) return;
-    const copy = [...draftIngredients];
-    [copy[idx], copy[targetIdx]] = [copy[targetIdx], copy[idx]];
-    setDraftIngredients(copy);
+  const [dragState, setDragState] = useState(null);
+  const [dragOverIdx, setDragOverIdx] = useState(null);
+
+  const reorderList = (list, fromIdx, toIdx) => {
+    if (fromIdx === toIdx || fromIdx === null || toIdx === null) return list;
+    const copy = [...list];
+    const [moved] = copy.splice(fromIdx, 1);
+    copy.splice(toIdx, 0, moved);
+    return copy;
   };
 
-  const moveStep = (idx, direction) => {
-    const targetIdx = idx + direction;
-    if (targetIdx < 0 || targetIdx >= draftSteps.length) return;
-    const copy = [...draftSteps];
-    [copy[idx], copy[targetIdx]] = [copy[targetIdx], copy[idx]];
-    setDraftSteps(copy);
+  const handleGripPointerDown = (e, type, idx) => {
+    e.preventDefault();
+    setDragState({ type, fromIdx: idx });
+    setDragOverIdx(idx);
+
+    const handleMove = (moveEvent) => {
+      const el = document.elementFromPoint(moveEvent.clientX, moveEvent.clientY);
+      const row = el?.closest(`[data-drag-type="${type}"]`);
+      if (row) {
+        const targetIdx = Number(row.getAttribute('data-drag-idx'));
+        if (!Number.isNaN(targetIdx)) {
+          setDragOverIdx(targetIdx);
+        }
+      }
+    };
+
+    const handleUp = (upEvent) => {
+      const el = document.elementFromPoint(upEvent.clientX, upEvent.clientY);
+      const row = el?.closest(`[data-drag-type="${type}"]`);
+      const targetIdx = row ? Number(row.getAttribute('data-drag-idx')) : null;
+
+      if (targetIdx !== null && !Number.isNaN(targetIdx) && targetIdx !== idx) {
+        if (type === 'ingredient') {
+          setDraftIngredients((prev) => reorderList(prev, idx, targetIdx));
+        } else {
+          setDraftSteps((prev) => reorderList(prev, idx, targetIdx));
+        }
+      }
+
+      setDragState(null);
+      setDragOverIdx(null);
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+      window.removeEventListener('pointercancel', handleUp);
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+    window.addEventListener('pointercancel', handleUp);
   };
 
   const handleDeleteRecipe = async (recipeId) => {
@@ -3367,8 +3403,27 @@ export default function App() {
                     </button>
                   </div>
                   <div className="space-y-2">
-                    {draftIngredients.map((ing, idx) => (
-                      <div key={idx} className="grid grid-cols-12 gap-1.5">
+                    {draftIngredients.map((ing, idx) => {
+                      const isDragging = dragState?.type === 'ingredient' && dragState.fromIdx === idx;
+                      const isDropTarget = dragState?.type === 'ingredient' && dragOverIdx === idx && dragState.fromIdx !== idx;
+                      return (
+                      <div
+                        key={idx}
+                        data-drag-type="ingredient"
+                        data-drag-idx={idx}
+                        className={`flex items-center gap-1.5 rounded-lg transition ${
+                          isDragging ? 'opacity-50 bg-parchment' : ''
+                        } ${isDropTarget ? 'ring-2 ring-terracotta/70 bg-terracotta/5' : ''}`}
+                      >
+                        <button
+                          type="button"
+                          onPointerDown={(e) => handleGripPointerDown(e, 'ingredient', idx)}
+                          className="touch-none cursor-grab active:cursor-grabbing px-1 py-2 text-muted hover:text-espresso text-base leading-none shrink-0 select-none"
+                          title="Drag to reorder ingredient"
+                        >
+                          ⠿
+                        </button>
+                        <div className="grid grid-cols-12 gap-1.5 flex-1 min-w-0">
                         <input
                           type="text"
                           placeholder="Ingredient name"
@@ -3418,36 +3473,18 @@ export default function App() {
                           />
                           <span className="absolute right-1.5 text-[11px] font-bold text-olive pointer-events-none">g</span>
                         </div>
-                        <div className="col-span-1 flex flex-col gap-0.5 justify-center">
-                          <button
-                            type="button"
-                            onClick={() => moveIngredient(idx, -1)}
-                            disabled={idx === 0}
-                            className="rounded bg-white border border-borderWarm text-espresso text-[9px] font-bold leading-none py-0.5 disabled:opacity-30"
-                            title="Move ingredient up"
-                          >
-                            ↑
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveIngredient(idx, 1)}
-                            disabled={idx === draftIngredients.length - 1}
-                            className="rounded bg-white border border-borderWarm text-espresso text-[9px] font-bold leading-none py-0.5 disabled:opacity-30"
-                            title="Move ingredient down"
-                          >
-                            ↓
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDraftIngredients(draftIngredients.filter((_, i) => i !== idx))}
-                            className="rounded bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 text-[9px] font-bold leading-none py-0.5"
-                            title="Remove ingredient line"
-                          >
-                            ✕
-                          </button>
+                        <button
+                          type="button"
+                          onClick={() => setDraftIngredients(draftIngredients.filter((_, i) => i !== idx))}
+                          className="col-span-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 text-xs font-bold flex items-center justify-center"
+                          title="Remove ingredient line"
+                        >
+                          ✕
+                        </button>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -3464,8 +3501,26 @@ export default function App() {
                     </button>
                   </div>
                   <div className="space-y-2">
-                    {draftSteps.map((step, idx) => (
-                      <div key={idx} className="flex items-start gap-2">
+                    {draftSteps.map((step, idx) => {
+                      const isDragging = dragState?.type === 'step' && dragState.fromIdx === idx;
+                      const isDropTarget = dragState?.type === 'step' && dragOverIdx === idx && dragState.fromIdx !== idx;
+                      return (
+                      <div
+                        key={idx}
+                        data-drag-type="step"
+                        data-drag-idx={idx}
+                        className={`flex items-start gap-1.5 rounded-lg transition ${
+                          isDragging ? 'opacity-50 bg-parchment' : ''
+                        } ${isDropTarget ? 'ring-2 ring-terracotta/70 bg-terracotta/5' : ''}`}
+                      >
+                        <button
+                          type="button"
+                          onPointerDown={(e) => handleGripPointerDown(e, 'step', idx)}
+                          className="touch-none cursor-grab active:cursor-grabbing px-1 py-2 text-muted hover:text-espresso text-base leading-none shrink-0 mt-0.5 select-none"
+                          title="Drag to reorder step"
+                        >
+                          ⠿
+                        </button>
                         <textarea
                           rows="2"
                           placeholder={`Step ${idx + 1}...`}
@@ -3486,7 +3541,8 @@ export default function App() {
                           ✕
                         </button>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
