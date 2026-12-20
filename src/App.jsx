@@ -2362,6 +2362,22 @@ export default function App() {
     setActiveTab('cookbook');
   };
 
+  const moveIngredient = (idx, direction) => {
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= draftIngredients.length) return;
+    const copy = [...draftIngredients];
+    [copy[idx], copy[targetIdx]] = [copy[targetIdx], copy[idx]];
+    setDraftIngredients(copy);
+  };
+
+  const moveStep = (idx, direction) => {
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= draftSteps.length) return;
+    const copy = [...draftSteps];
+    [copy[idx], copy[targetIdx]] = [copy[targetIdx], copy[idx]];
+    setDraftSteps(copy);
+  };
+
   const handleDeleteRecipe = async (recipeId) => {
     const isStarterRecipe = STARTER_RECIPES.some(s => s.id === recipeId);
     if (isStarterRecipe) {
@@ -3402,14 +3418,34 @@ export default function App() {
                           />
                           <span className="absolute right-1.5 text-[11px] font-bold text-olive pointer-events-none">g</span>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => setDraftIngredients(draftIngredients.filter((_, i) => i !== idx))}
-                          className="col-span-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 text-xs font-bold flex items-center justify-center"
-                          title="Remove ingredient line"
-                        >
-                          ✕
-                        </button>
+                        <div className="col-span-1 flex flex-col gap-0.5 justify-center">
+                          <button
+                            type="button"
+                            onClick={() => moveIngredient(idx, -1)}
+                            disabled={idx === 0}
+                            className="rounded bg-white border border-borderWarm text-espresso text-[9px] font-bold leading-none py-0.5 disabled:opacity-30"
+                            title="Move ingredient up"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveIngredient(idx, 1)}
+                            disabled={idx === draftIngredients.length - 1}
+                            className="rounded bg-white border border-borderWarm text-espresso text-[9px] font-bold leading-none py-0.5 disabled:opacity-30"
+                            title="Move ingredient down"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDraftIngredients(draftIngredients.filter((_, i) => i !== idx))}
+                            className="rounded bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 text-[9px] font-bold leading-none py-0.5"
+                            title="Remove ingredient line"
+                          >
+                            ✕
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
