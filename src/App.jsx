@@ -436,6 +436,17 @@ function GuardrailShieldIcon({ size = 16 }) {
   );
 }
 
+function GoalTargetIcon({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" fill="#FAF6F0" stroke="#C85A32" strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="5" fill="#E06D44" fillOpacity="0.22" stroke="#C99A45" strokeWidth="1.4" />
+      <circle cx="12" cy="12" r="2" fill="#C85A32" />
+      <path d="M16.5 7.5L20.5 3.5M18 3.5H20.5V6" stroke="#8A6222" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function OwnerCrownIcon({ size = 15 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -3711,7 +3722,10 @@ export default function App() {
                       </div>
 
                       <div className="p-3.5 rounded-2xl bg-parchment/60 border border-borderWarm space-y-3">
-                        <div className="text-xs font-bold text-espresso">🎯 Nutrition Goal (Optional)</div>
+                        <div className="text-xs font-bold text-espresso inline-flex items-center gap-1.5">
+                          <GoalTargetIcon size={15} />
+                          <span>Nutrition Goal (Optional)</span>
+                        </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                           <div>
                             <label className="block text-[11px] font-bold text-muted mb-1">Goal Type</label>
