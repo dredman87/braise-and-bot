@@ -1376,6 +1376,9 @@ export default function App() {
   const [editUsername, setEditUsername] = useState('');
   const [editPin, setEditPin] = useState('');
   const [editRestrictionsText, setEditRestrictionsText] = useState('');
+  const [editGoalType, setEditGoalType] = useState('maintain');
+  const [editDailyCalories, setEditDailyCalories] = useState('');
+  const [editDailyProtein, setEditDailyProtein] = useState('');
   const [deleteAccountConfirmText, setDeleteAccountConfirmText] = useState('');
 
   // Owner Admin Portal
@@ -1391,6 +1394,9 @@ export default function App() {
       setEditUsername(currentUser.username || '');
       setEditPin(currentUser.pin || '');
       setEditRestrictionsText((currentUser.restrictions || []).join(', '));
+      setEditGoalType(currentUser.goalType || 'maintain');
+      setEditDailyCalories(currentUser.dailyCalories ? String(currentUser.dailyCalories) : '');
+      setEditDailyProtein(currentUser.dailyProtein ? String(currentUser.dailyProtein) : '');
       setDeleteAccountConfirmText('');
     }
   }, [currentUser?.id]);
@@ -1778,9 +1784,12 @@ export default function App() {
       name: cleanName,
       username: cleanUser,
       pin: cleanPin,
-      restrictions: parsedRestrictions
+      restrictions: parsedRestrictions,
+      goalType: editGoalType,
+      dailyCalories: Number(editDailyCalories) || null,
+      dailyProtein: Number(editDailyProtein) || null
     });
-    showToast('Profile Saved!', 'Your settings and dietary exclusions are synced.', 'success');
+    showToast('Profile Saved!', 'Your settings, goals, and dietary exclusions are synced.', 'success');
   };
 
   const handleClaimOwnership = async () => {
@@ -3693,6 +3702,47 @@ export default function App() {
                           placeholder="Comma-separated: pork, kale, collard greens, green peas..."
                           className="w-full px-3.5 py-2 rounded-xl border border-borderWarm text-xs leading-relaxed"
                         />
+                      </div>
+
+                      <div className="p-3.5 rounded-2xl bg-parchment/60 border border-borderWarm space-y-3">
+                        <div className="text-xs font-bold text-espresso">🎯 Nutrition Goal (Optional)</div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <div>
+                            <label className="block text-[11px] font-bold text-muted mb-1">Goal Type</label>
+                            <select
+                              value={editGoalType}
+                              onChange={e => setEditGoalType(e.target.value)}
+                              className="w-full px-2.5 py-2 rounded-xl border border-borderWarm bg-white text-xs font-semibold"
+                            >
+                              <option value="maintain">Maintain</option>
+                              <option value="cut">Weight Loss (Cut)</option>
+                              <option value="recomp">Recomp</option>
+                              <option value="bulk">Weight Gain (Bulk)</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-muted mb-1">Daily Calories</label>
+                            <input
+                              type="number"
+                              min="0"
+                              value={editDailyCalories}
+                              onChange={e => setEditDailyCalories(e.target.value)}
+                              placeholder="e.g., 2200"
+                              className="w-full px-2.5 py-2 rounded-xl border border-borderWarm bg-white text-xs"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-bold text-muted mb-1">Daily Protein (g)</label>
+                            <input
+                              type="number"
+                              min="0"
+                              value={editDailyProtein}
+                              onChange={e => setEditDailyProtein(e.target.value)}
+                              placeholder="e.g., 160"
+                              className="w-full px-2.5 py-2 rounded-xl border border-borderWarm bg-white text-xs"
+                            />
+                          </div>
+                        </div>
                       </div>
 
                       <button
