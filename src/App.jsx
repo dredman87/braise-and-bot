@@ -1594,6 +1594,38 @@ export default function App() {
     });
   };
 
+  const estimateRecipeMacros = (recipe) => {
+    const table = [
+      { match: ['chicken', 'turkey'], kcal: 1.65, p: 0.31, c: 0, f: 0.04 },
+      { match: ['beef', 'steak', 'brisket', 'pit beef'], kcal: 2.5, p: 0.26, c: 0, f: 0.15 },
+      { match: ['pork', 'bacon', 'sausage'], kcal: 2.7, p: 0.22, c: 0, f: 0.2 },
+      { match: ['salmon', 'fish', 'shrimp'], kcal: 1.8, p: 0.24, c: 0, f: 0.08 },
+      { match: ['egg'], kcal: 1.43, p: 0.13, c: 0.01, f: 0.1 },
+      { match: ['rice', 'pasta', 'noodle', 'flour', 'bread', 'biscuit'], kcal: 1.3, p: 0.03, c: 0.27, f: 0.01 },
+      { match: ['potato', 'bean', 'lentil'], kcal: 1.0, p: 0.05, c: 0.19, f: 0.01 },
+      { match: ['cheese', 'butter', 'oil', 'cream'], kcal: 5.5, p: 0.1, c: 0.02, f: 0.55 },
+      { match: ['broccoli', 'spinach', 'green bean', 'onion', 'garlic', 'tomato'], kcal: 0.35, p: 0.02, c: 0.07, f: 0 }
+    ];
+    const totals = (recipe?.ingredients || []).reduce((acc, ing) => {
+      const name = (ing.name || '').toLowerCase();
+      const grams = Number(ing.grams) || (Number(ing.usQty) || 0) * 28;
+      const hit = table.find(row => row.match.some(k => name.includes(k))) || { kcal: 1.2, p: 0.05, c: 0.15, f: 0.04 };
+      return {
+        kcal: acc.kcal + grams * hit.kcal,
+        p: acc.p + grams * hit.p,
+        c: acc.c + grams * hit.c,
+        f: acc.f + grams * hit.f
+      };
+    }, { kcal: 0, p: 0, c: 0, f: 0 });
+    const servings = Math.max(1, Number(recipe?.baseServings || recipe?.servings) || 1);
+    return {
+      kcal: Math.round(totals.kcal / servings),
+      protein: Math.round(totals.p / servings),
+      carbs: Math.round(totals.c / servings),
+      fat: Math.round(totals.f / servings)
+    };
+  };
+
   const openRecipe = recipes.find(r => r.id === openRecipeId) || null;
   const aiCoachRecipe = recipes.find(r => r.id === aiCoachRecipeId) || null;
   const openEvent = events.find(e => e.id === openEventId) || null;
@@ -4246,9 +4278,25 @@ export default function App() {
                 )}
               </div>
 
+              {(() => {
+                const m = estimateRecipeMacros(openRecipe);
+                return (
+                  <div className={`p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2 text-xs ${
+                    cookMode ? 'bg-white/10 border-white/15 text-cream' : 'bg-parchment border-borderWarm text-espresso'
+                  }`}>
+                    <span className="font-bold">Est. / Serving:</span>
+                    <span className="font-bold text-terracotta">{m.kcal} kcal</span>
+                    <span>P: <b>{m.protein}g</b></span>
+                    <span>C: <b>{m.carbs}g</b></span>
+                    <span className={cookMode ? 'text-cream/70' : 'text-muted'}>F: <b>{m.fat}g</b></span>
+                  </div>
+                );
+              })()}
+
               <div className={`p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${
                 cookMode ? 'bg-white/10 border-white/15' : 'bg-white border-borderWarm'
               }`}>
+              
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-bold uppercase tracking-wider opacity-75">Servings</span>
                   <div className="flex items-center gap-2">
