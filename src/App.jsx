@@ -1617,6 +1617,8 @@ export default function App() {
       { match: ['beef', 'steak', 'brisket', 'pit beef'], kcal: 2.5, p: 0.26, c: 0, f: 0.15 },
       { match: ['pork', 'bacon', 'sausage'], kcal: 2.7, p: 0.22, c: 0, f: 0.2 },
       { match: ['salmon', 'fish', 'shrimp'], kcal: 1.8, p: 0.24, c: 0, f: 0.08 },
+      { match: ['cottage cheese'], kcal: 0.9, p: 0.11, c: 0.03, f: 0.02 },
+      { match: ['greek yogurt', 'yogurt'], kcal: 0.75, p: 0.09, c: 0.04, f: 0.02 },
       { match: ['egg'], kcal: 1.43, p: 0.13, c: 0.01, f: 0.1 },
       { match: ['rice', 'pasta', 'noodle', 'flour', 'bread', 'biscuit'], kcal: 1.3, p: 0.03, c: 0.27, f: 0.01 },
       { match: ['potato', 'bean', 'lentil'], kcal: 1.0, p: 0.05, c: 0.19, f: 0.01 },
@@ -1626,7 +1628,22 @@ export default function App() {
     const totals = (recipe?.ingredients || []).reduce((acc, ing) => {
       const name = (ing.name || '').toLowerCase();
       const grams = Number(ing.grams) || (Number(ing.usQty) || 0) * 28;
-      const hit = table.find(row => row.match.some(k => name.includes(k))) || { kcal: 1.2, p: 0.05, c: 0.15, f: 0.04 };
+      let hit = null;
+
+      if (name.includes('cottage')) {
+        if (name.includes('fat-free') || name.includes('nonfat') || name.includes('0%')) {
+          hit = { kcal: 0.72, p: 0.11, c: 0.04, f: 0.005 };
+        } else if (name.includes('1%')) {
+          hit = { kcal: 0.72, p: 0.12, c: 0.03, f: 0.01 };
+        } else if (name.includes('4%') || name.includes('whole') || name.includes('full-fat') || name.includes('full fat')) {
+          hit = { kcal: 1.0, p: 0.11, c: 0.03, f: 0.04 };
+        } else {
+          hit = { kcal: 0.9, p: 0.11, c: 0.03, f: 0.02 };
+        }
+      } else {
+        hit = table.find(row => row.match.some(k => name.includes(k))) || { kcal: 1.2, p: 0.05, c: 0.15, f: 0.04 };
+      }
+
       return {
         kcal: acc.kcal + grams * hit.kcal,
         p: acc.p + grams * hit.p,
