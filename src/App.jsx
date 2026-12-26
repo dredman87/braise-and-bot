@@ -1883,10 +1883,16 @@ export default function App() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mode: 'coach',
+          mode: queryToUse.toLowerCase().includes('dietitian') || queryToUse.toLowerCase().includes('goal') ? 'dietitian' : 'coach',
           recipe: targetRecipe,
           userQuery: queryToUse,
-          restrictions: activeRestrictions
+          restrictions: activeRestrictions,
+          goals: currentUser ? {
+            goalType: currentUser.goalType || 'maintain',
+            dailyCalories: currentUser.dailyCalories || null,
+            dailyProtein: currentUser.dailyProtein || null
+          } : null,
+          estimatedMacros: estimateRecipeMacros(targetRecipe)
         })
       });
       const data = await res.json().catch(() => ({}));
@@ -4677,6 +4683,12 @@ export default function App() {
                   className="px-3 py-1.5 rounded-full bg-white border border-borderWarm text-espresso text-xs font-semibold"
                 >
                   Pantry substitute
+                </button>
+                <button
+                  onClick={() => handleRunAICoach(`Dietitian goal check: adjust this recipe for my ${currentUser?.goalType || 'maintain'} goal`)}
+                  className="px-3 py-1.5 rounded-full bg-oliveLight border border-olive/30 text-olive text-xs font-semibold hover:bg-olive hover:text-white transition"
+                >
+                  Goal swaps
                 </button>
               </div>
 
