@@ -16,6 +16,33 @@ export default async function handler(req, res) {
   try {
     const { mode, promptText, category, restrictions, rawText, fileNameHint, recipe, userQuery } = req.body || {};
 
+    if (mode === 'dietitian' && recipe) {
+      const goals = req.body?.goals || {};
+      const estMacros = req.body?.estimatedMacros || null;
+      const dietPrompt = [
+        'You are a practical culinary dietitian for Braise & Bot.',
+        `Goal: ${goals.goalType || 'maintain'}.`,
+        goals.dailyCalories ? `Daily calorie target: ${goals.dailyCalories} kcal.` : '',
+        goals.dailyProtein ? `Daily protein target: ${goals.dailyProtein}g.` : '',
+        restrictions?.length ? `Strictly exclude: ${restrictions.join(', ')}.` : 'No dietary exclusions.',
+        estMacros ? `Estimated per-serving macros: ${estMacros.kcal} kcal, P ${estMacros.protein}g, C ${estMacros.carbs}g, F ${estMacros.fat}g.` : '',
+        `Recipe: ${recipe.title}. Ingredients: ${(recipe.ingredients || []).map(i => `${i.usQty || ''} ${i.usUnit || ''} ${i.name}`.trim()).join(', ')}.`,
+        `Request: ${userQuery || 'Suggest practical ingredient swaps and portion tweaks to better match my goal.'}`,
+        'Return JSON only: { "summary": string, "swaps": [{ "originalMatch": string, "replacementName": string, "usQty": number, "usUnit": string, "grams": number, "reason": string }] }'
+      ].filter(Boolean).join('\n');
+
+      const geminiRes = await callGeminiWithFallback(apiKey, {
+        contents: [{ parts: [{ text: dietPrompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      });
+      const data = await geminiRes.json().catch(() => ({}));
+      if (!geminiRes.ok) {
+        return res.status(geminiRes.status).json({ error: data?.error?.message || 'Gemini dietitian error' });
+      }
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return res.status(200).json(JSON.parse(text));
+    }
+    
     if (mode === 'coach' && recipe) {
       const exclusionNote =
         restrictions && restrictions.length > 0
