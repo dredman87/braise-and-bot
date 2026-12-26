@@ -4,6 +4,16 @@ All notable changes, features, UI refinements, and bug fixes for the **Braise & 
 
 ---
 
+## [v1.4.0] — Macro Accuracy Fix & Dietitian Goal Swaps
+### Added
+- **Nutrition Goal Targets & `GoalTargetIcon`:** Added optional goal type (`maintain`, `cut`, `recomp`, `bulk`), daily calorie, and daily protein targets in the Profile tab with a themed SVG target icon.
+- **Dietitian AI Mode (`mode: 'dietitian'`):** Added a goal-aware prompt branch in `api/ai-chef.js`, wired profile goals and estimated per-serving macros into `handleRunAICoach`, and added a **Goal swaps** quick action in the AI Sous-Chef modal.
+
+### Fixed
+- **Recipe Macro Estimation (`estimateRecipeMacros`):** Fixed a bug where cottage cheese fat-tier checks returned early inside `.reduce()`, bypassing gram scaling and overwriting running totals; now accumulates `0%`/fat-free/nonfat, `1%`, `2%` (default), and `4%`/full-fat/whole per-gram macros accurately across all ingredients[cite: 2, 3, 4, 7].
+
+---
+
 ## [v1.3.0] — Owner Permissions & Modal UX Polish
 ### Added
 - **App Owner Direct Starter Photo Editing:** App Owners (`isCurrentUserOwner`) can now update starter recipe photos directly in place (syncing to Firestore for all family members), while non-owner users automatically save a personal copy (`(My Version)`) without altering the shared starter recipe.
